@@ -80,7 +80,7 @@ footer {{ max-width:820px; margin:0 auto; padding:0 20px 40px; font-size:11px; c
 </head>
 <body>
 <div class="bar">
-  <span class="mark">神農本草經</span>
+  <span class="mark">本经</span>
   <input id="q" type="search" placeholder="搜药名或正文">
   <div class="chips">
     <button class="on" data-pin="all">全部</button>
