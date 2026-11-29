@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
-"""编译 L1 数据为对照阅读页（90_out/index.html）。
-用法：python3 08_tools/build_index.py
-只读 50_data/52_l1_assembly/l1.json，写 90_out/。不手改产物。
-"""
-import json, os, html, datetime
+"""编译 L1 为阅读页。python3 08_tools/build_index.py"""
+import json, os, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 L1 = os.path.join(ROOT, '50_data', '52_l1_assembly', 'l1.json')
@@ -12,146 +9,102 @@ os.makedirs(OUT, exist_ok=True)
 
 doc = json.load(open(L1, encoding='utf-8'))
 entries = doc['entries']
+PREF = ['SN-004', 'SN-006']
 
-pin_order = {'上品': 0, '中品': 1, '下品': 2}
+def norm(s):
+    return ''.join(ch for ch in s if ch not in '，。、；：（）「」『』　 ,.;:()')
+
 cards = []
 for e in entries:
-    v = e['versions'].get('SN-006')
-    text = html.escape(v['text']) if v else '<span class="none">待录</span>'
-    cards.append(f'''
-<article class="card" data-pin="{e['pin']}" data-bu="{html.escape(e['bu'])}"
-         data-search="{html.escape(e['snb'] + ' ' + e['name'] + ' ' + (v['text'] if v else ''))}"
-         id="{e['snb']}">
-  <header>
-    <span class="snb">{e['snb']}</span>
-    <h2>{html.escape(e['name'])}</h2>
-    <span class="tags"><em class="pin">{e['pin']}</em><em class="bu">{html.escape(e['bu'])}</em></span>
-  </header>
-  <div class="body">{text}</div>
-  <footer class="src">顾观光本 · 笈成CM096</footer>
+    vs = e['versions']
+    base = vs.get(e['base']) or next(vs[k] for k in vs if k in PREF)
+    other_key = next((k for k in PREF if k in vs and k != e['base']), None)
+    other = vs.get(other_key) if other_key else None
+    diff = other and norm(other['text']) != norm(base['text'])
+    alt = ''
+    if diff:
+        alt = (f'<details class="alt"><summary>{html.escape(other["label"])}</summary>'
+               f'<p>{html.escape(other["text"])}</p></details>')
+    cards.append(f'''<article class="card" data-pin="{e['pin']}" data-bu="{html.escape(e['bu'])}"
+  data-search="{html.escape(e['snb'] + ' ' + e['name'] + ' ' + base['text'] + ' ' + (other['text'] if other else ''))}">
+  <h2>{html.escape(e['name'])}<span class="meta">{e['pin']}·{html.escape(e['bu'])}</span></h2>
+  <p class="text">{html.escape(base['text'])}</p>{alt}
 </article>''')
 
-n = len(entries)
-c120 = sum(1 for e in entries if e['pin'] == '上品')
-c240 = sum(1 for e in entries if e['pin'] == '中品')
-c365 = sum(1 for e in entries if e['pin'] == '下品')
-
-bu_list = []
-seen = set()
+bu_list, seen = [], set()
 for e in entries:
     if e['bu'] not in seen:
-        seen.add(e['bu'])
-        bu_list.append(e['bu'])
+        seen.add(e['bu']); bu_list.append(e['bu'])
 
 page = f'''<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>神农本草经 · SNB 365 条对照</title>
+<title>本草經</title>
 <style>
-:root {{
-  --bg:#faf8f4; --paper:#ffffff; --ink:#2b2620; --muted:#8a8071;
-  --line:#e6e0d4; --accent:#8c3b2e; --chip:#f1ece1;
-}}
+:root {{ --bg:#fbf9f5; --paper:#fff; --ink:#26221c; --muted:#948b7c; --line:#e8e2d6; --accent:#8c3b2e; }}
 * {{ box-sizing:border-box; }}
+html {{ -webkit-text-size-adjust:100%; }}
 body {{ margin:0; background:var(--bg); color:var(--ink);
-  font-family:"Songti SC","Noto Serif CJK SC",serif; line-height:1.9; }}
-header.top {{ padding:48px 20px 20px; max-width:960px; margin:0 auto; }}
-header.top h1 {{ font-size:30px; margin:0 0 6px; letter-spacing:.12em; }}
-header.top .sub {{ color:var(--muted); font-size:14px; }}
-.stats {{ display:flex; gap:14px; margin-top:14px; flex-wrap:wrap; }}
-.stats div {{ background:var(--paper); border:1px solid var(--line); border-radius:10px;
-  padding:8px 16px; font-size:13px; }}
-.stats b {{ color:var(--accent); }}
-nav.controls {{ position:sticky; top:0; z-index:5; background:rgba(250,248,244,.94);
-  border-bottom:1px solid var(--line); padding:10px 20px; display:flex; gap:10px;
-  flex-wrap:wrap; align-items:center; max-width:none; }}
-nav.controls input {{ flex:1; min-width:200px; max-width:420px; padding:8px 12px;
-  border:1px solid var(--line); border-radius:8px; font:inherit; background:var(--paper); }}
-button.chip {{ border:1px solid var(--line); background:var(--paper); border-radius:999px;
-  padding:6px 14px; font:inherit; font-size:13px; cursor:pointer; }}
-button.chip.on {{ background:var(--accent); color:#fff; border-color:var(--accent); }}
-main {{ max-width:960px; margin:0 auto; padding:20px; display:grid; gap:14px; }}
-article.card {{ background:var(--paper); border:1px solid var(--line); border-radius:12px;
-  padding:16px 20px; }}
-article.card header {{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }}
-article.card h2 {{ font-size:20px; margin:0; letter-spacing:.08em; }}
-.snb {{ font-size:12px; color:var(--muted); font-family:ui-monospace,monospace; }}
-.tags em {{ font-style:normal; font-size:12px; background:var(--chip); border-radius:6px;
-  padding:2px 8px; margin-left:6px; color:var(--muted); }}
-.body {{ margin-top:6px; font-size:17px; }}
-.none {{ color:var(--muted); }}
-.src {{ margin-top:8px; font-size:12px; color:var(--muted); border-top:1px dashed var(--line);
-  padding-top:6px; }}
-.hidden {{ display:none; }}
-footer.page {{ max-width:960px; margin:0 auto; padding:24px 20px 48px; color:var(--muted);
-  font-size:12px; }}
+  font-family:"Songti SC","Noto Serif CJK SC",serif; line-height:1.95; }}
+.bar {{ position:sticky; top:0; z-index:9; display:flex; align-items:center; gap:12px;
+  padding:9px 18px; background:rgba(251,249,245,.95); border-bottom:1px solid var(--line);
+  backdrop-filter:blur(6px); }}
+.mark {{ font-size:15px; letter-spacing:.3em; color:var(--accent); white-space:nowrap; }}
+.bar input {{ flex:1; min-width:120px; max-width:340px; padding:6px 10px; font:inherit; font-size:14px;
+  border:1px solid var(--line); border-radius:7px; background:var(--paper); color:var(--ink); }}
+.bar select {{ padding:6px 8px; font:inherit; font-size:13px; border:1px solid var(--line);
+  border-radius:7px; background:var(--paper); color:var(--ink); }}
+.chips {{ display:flex; gap:6px; }}
+.chips button {{ border:1px solid var(--line); background:var(--paper); color:var(--muted);
+  border-radius:999px; padding:3px 11px; font:inherit; font-size:13px; cursor:pointer; }}
+.chips button.on {{ background:var(--accent); border-color:var(--accent); color:#fff; }}
+main {{ max-width:820px; margin:0 auto; padding:26px 20px 40px; }}
+article {{ padding:14px 0 16px; border-bottom:1px solid var(--line); }}
+article:last-child {{ border-bottom:0; }}
+h2 {{ margin:0 0 2px; font-size:19px; font-weight:600; letter-spacing:.06em; }}
+h2 .meta {{ margin-left:10px; font-size:11px; font-weight:400; color:var(--muted); letter-spacing:0; }}
+.text {{ margin:2px 0 0; font-size:16.5px; text-align:justify; }}
+.alt {{ margin-top:6px; }}
+.alt summary {{ font-size:12px; color:var(--muted); cursor:pointer; list-style:none; }}
+.alt summary::-webkit-details-marker {{ display:none; }}
+.alt summary:before {{ content:"異文 · "; }}
+.alt p {{ margin:4px 0 0; padding-left:10px; border-left:2px solid var(--line);
+  font-size:14.5px; color:#57503f; }}
+.hide {{ display:none; }}
+footer {{ max-width:820px; margin:0 auto; padding:0 20px 40px; font-size:11px; color:var(--muted); }}
 </style>
 </head>
 <body>
-<header class="top">
-  <h1>神农本草经</h1>
-  <div class="sub">SNB 365 条骨架 · 条序按顾观光本（SN-006） · {html.escape(doc['meta']['generated'])} 编译</div>
-  <div class="stats">
-    <div>条目 <b>{n}</b></div>
-    <div>上品 <b>{c120}</b></div>
-    <div>中品 <b>{c240}</b></div>
-    <div>下品 <b>{c365}</b></div>
-    <div>版本 <b>顾观光本</b>（孙本待接）</div>
+<div class="bar">
+  <span class="mark">本草經</span>
+  <input id="q" type="search" placeholder="搜药名或正文">
+  <div class="chips">
+    <button class="on" data-pin="all">全部</button>
+    <button data-pin="上品">上</button>
+    <button data-pin="中品">中</button>
+    <button data-pin="下品">下</button>
   </div>
-</header>
-
-<nav class="controls">
-  <input id="q" type="search" placeholder="搜药名 / SNB 号 / 正文…">
-  <button class="chip on" data-pin="all">全部</button>
-  <button class="chip" data-pin="上品">上品</button>
-  <button class="chip" data-pin="中品">中品</button>
-  <button class="chip" data-pin="下品">下品</button>
-  <select id="bu" style="font:inherit;padding:8px 12px;border:1px solid var(--line);
-    border-radius:8px;background:var(--paper)">
-    <option value="all">全部部类</option>
-    {''.join(f'<option>{html.escape(b)}</option>' for b in bu_list)}
-  </select>
-</nav>
-
-<main id="list">
+  <select id="bu"><option value="all">全部部類</option>{''.join(f'<option>{html.escape(b)}</option>' for b in bu_list)}</select>
+</div>
+<main>
 {''.join(cards)}
 </main>
-
-<footer class="page">
-  数据源：50_data/52_l1_assembly/l1.json · 编译：08_tools/build_index.py ·
-  骨架 SNB-001..365 锚定顾观光本卷首目录 · 条文标点保留电子本原样，未校勘 ·
-  改数据请改 l1.json 后重编译，勿手改本页。
-</footer>
-
+<footer>经文以孙星衍辑本为底，顾观光辑本异文入折叠。共 {len(entries)} 条。标点沿电子本，未校勘。</footer>
 <script>
-const q = document.getElementById('q');
-const bu = document.getElementById('bu');
-const chips = [...document.querySelectorAll('button.chip')];
-let pin = 'all';
-function apply() {{
-  const kw = q.value.trim().toLowerCase();
-  const b = bu.value;
-  document.querySelectorAll('article.card').forEach(c => {{
-    let show = (pin === 'all' || c.dataset.pin === pin) &&
-               (b === 'all' || c.dataset.bu === b) &&
-               (!kw || c.dataset.search.toLowerCase().includes(kw));
-    c.classList.toggle('hidden', !show);
-  }});
-}}
-q.addEventListener('input', apply);
-bu.addEventListener('change', apply);
-chips.forEach(c => c.addEventListener('click', () => {{
-  pin = c.dataset.pin;
-  chips.forEach(x => x.classList.toggle('on', x === c));
-  apply();
-}}));
+const q=document.getElementById('q'),bu=document.getElementById('bu'),
+chips=[...document.querySelectorAll('.chips button')];let pin='all';
+function apply(){{const kw=q.value.trim();const b=bu.value;
+document.querySelectorAll('article').forEach(c=>{{
+const ok=(pin==='all'||c.dataset.pin===pin)&&(b==='all'||c.dataset.bu===b)&&(!kw||c.dataset.search.includes(kw));
+c.classList.toggle('hide',!ok);}});}}
+q.addEventListener('input',apply);bu.addEventListener('change',apply);
+chips.forEach(c=>c.addEventListener('click',()=>{{pin=c.dataset.pin;chips.forEach(x=>x.classList.toggle('on',x===c));apply();}}));
 </script>
 </body>
 </html>'''
 
 out_path = os.path.join(OUT, 'index.html')
-with open(out_path, 'w', encoding='utf-8') as f:
-    f.write(page)
-print('写入', out_path, len(page), '字符 ·', n, '条')
+open(out_path, 'w', encoding='utf-8').write(page)
+print('写入', out_path, '·', len(entries), '条')
