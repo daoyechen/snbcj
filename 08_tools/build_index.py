@@ -27,7 +27,7 @@ for e in entries:
                f'<p>{html.escape(other["text"])}</p></details>')
     cards.append(f'''<article class="card" data-pin="{e['pin']}" data-bu="{html.escape(e['bu'])}"
   data-search="{html.escape(e['snb'] + ' ' + e['name'] + ' ' + base['text'] + ' ' + (other['text'] if other else ''))}">
-  <h2>{html.escape(e['name'])}<span class="meta">{e['pin']}·{html.escape(e['bu'])}</span></h2>
+  <h2><span class="no">{e['order']}</span>{html.escape(e['name'])}<span class="meta">{e['pin']}·{html.escape(e['bu'])}</span></h2>
   <p class="text">{html.escape(base['text'])}</p>{alt}
 </article>''')
 
@@ -51,7 +51,7 @@ body {{ margin:0; background:var(--bg); color:var(--ink);
 .bar {{ position:sticky; top:0; z-index:9; display:flex; align-items:center; gap:12px;
   padding:9px 18px; background:rgba(251,249,245,.95); border-bottom:1px solid var(--line);
   backdrop-filter:blur(6px); }}
-.mark {{ font-size:15px; letter-spacing:.3em; color:var(--accent); white-space:nowrap; }}
+.mark {{ font-size:14px; letter-spacing:.14em; color:var(--accent); white-space:nowrap; }}
 .bar input {{ flex:1; min-width:120px; max-width:340px; padding:6px 10px; font:inherit; font-size:14px;
   border:1px solid var(--line); border-radius:7px; background:var(--paper); color:var(--ink); }}
 .bar select {{ padding:6px 8px; font:inherit; font-size:13px; border:1px solid var(--line);
@@ -65,6 +65,8 @@ article {{ padding:14px 0 16px; border-bottom:1px solid var(--line); }}
 article:last-child {{ border-bottom:0; }}
 h2 {{ margin:0 0 2px; font-size:19px; font-weight:600; letter-spacing:.06em; }}
 h2 .meta {{ margin-left:10px; font-size:11px; font-weight:400; color:var(--muted); letter-spacing:0; }}
+h2 .no {{ display:inline-block; min-width:1.9em; margin-right:.35em; font-size:12px; font-weight:400;
+  color:var(--muted); font-variant-numeric:tabular-nums; }}
 .text {{ margin:2px 0 0; font-size:16.5px; text-align:justify; }}
 .alt {{ margin-top:6px; }}
 .alt summary {{ font-size:12px; color:var(--muted); cursor:pointer; list-style:none; }}
@@ -78,7 +80,7 @@ footer {{ max-width:820px; margin:0 auto; padding:0 20px 40px; font-size:11px; c
 </head>
 <body>
 <div class="bar">
-  <span class="mark">本草經</span>
+  <span class="mark">神農本草經</span>
   <input id="q" type="search" placeholder="搜药名或正文">
   <div class="chips">
     <button class="on" data-pin="all">全部</button>
