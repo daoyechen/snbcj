@@ -17,17 +17,17 @@ def norm(s):
 cards = []
 for e in entries:
     vs = e['versions']
-    base = vs.get(e['base']) or next(vs[k] for k in vs if k in PREF)
-    other_key = next((k for k in PREF if k in vs and k != e['base']), None)
-    other = vs.get(other_key) if other_key else None
-    diff = other and norm(other['text']) != norm(base['text'])
+    base_key = e['base'] if e['base'] in vs else next(k for k in vs if k in PREF)
+    base = vs[base_key]
     note = f'<p class="note">{html.escape(e["note"])}</p>' if e.get('note') else ''
     alt = ''
-    if diff:
-        alt = (f'<details class="alt"><summary>{html.escape(other["label"])}</summary>'
-               f'<p>{html.escape(other["text"])}</p></details>')
+    for k, v in vs.items():
+        if k == base_key or norm(v['text']) == norm(base['text']):
+            continue
+        alt += (f'<details class="alt"><summary>{html.escape(v["label"])}</summary>'
+                f'<p>{html.escape(v["text"])}</p></details>')
     cards.append(f'''<article class="card" data-pin="{e['pin']}" data-bu="{html.escape(e['bu'])}"
-  data-search="{html.escape(e['snb'] + ' ' + e['name'] + ' ' + base['text'] + ' ' + (other['text'] if other else ''))}">
+  data-search="{html.escape(e['snb'] + ' ' + e['name'] + ' ' + base['text'] + ' ' + ' '.join(v['text'] for k,v in vs.items() if k!=base_key))}">
   <h2><span class="no">{e['order']}</span>{html.escape(e['name'])}<span class="meta">{e['pin']}·{html.escape(e['bu'])}</span></h2>
   <p class="text">{html.escape(base['text'])}</p>{note}{alt}
 </article>''')
