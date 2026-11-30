@@ -21,6 +21,7 @@ for e in entries:
     other_key = next((k for k in PREF if k in vs and k != e['base']), None)
     other = vs.get(other_key) if other_key else None
     diff = other and norm(other['text']) != norm(base['text'])
+    note = f'<p class="note">{html.escape(e["note"])}</p>' if e.get('note') else ''
     alt = ''
     if diff:
         alt = (f'<details class="alt"><summary>{html.escape(other["label"])}</summary>'
@@ -28,7 +29,7 @@ for e in entries:
     cards.append(f'''<article class="card" data-pin="{e['pin']}" data-bu="{html.escape(e['bu'])}"
   data-search="{html.escape(e['snb'] + ' ' + e['name'] + ' ' + base['text'] + ' ' + (other['text'] if other else ''))}">
   <h2><span class="no">{e['order']}</span>{html.escape(e['name'])}<span class="meta">{e['pin']}·{html.escape(e['bu'])}</span></h2>
-  <p class="text">{html.escape(base['text'])}</p>{alt}
+  <p class="text">{html.escape(base['text'])}</p>{note}{alt}
 </article>''')
 
 bu_list, seen = [], set()
@@ -68,6 +69,7 @@ h2 .meta {{ margin-left:10px; font-size:11px; font-weight:400; color:var(--muted
 h2 .no {{ display:inline-block; min-width:1.9em; margin-right:.35em; font-size:12px; font-weight:400;
   color:var(--muted); font-variant-numeric:tabular-nums; }}
 .text {{ margin:2px 0 0; font-size:16.5px; text-align:justify; }}
+.note {{ margin:4px 0 0; font-size:12px; color:var(--muted); }}
 .alt {{ margin-top:6px; }}
 .alt summary {{ font-size:12px; color:var(--muted); cursor:pointer; list-style:none; }}
 .alt summary::-webkit-details-marker {{ display:none; }}
