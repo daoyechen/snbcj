@@ -1,6 +1,6 @@
 # 30_dispatch · 已发出、未回
 
-按**批次**分目录，批次内按 id 分任务。包名 `本经_<批次>_<id>_<描述>_r<次>.zip`。规则见 `../AGENTS.md` 六。
+按**批次**分目录，批次内按 id 分任务。包名 `本经_<批次>_<id>_<描述>_r<次>.zip`。规则见 `classic-edition-collation` 技能 `references/10_派发与并行写隔离.md` 第九节。
 
 ```
 30_dispatch/
