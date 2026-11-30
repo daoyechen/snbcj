@@ -31,3 +31,7 @@ nas_inbox
 *.pyc
 __pycache__/
 .venv*/
+
+# 派发包与临时产出（不追踪）
+output/
+target/
