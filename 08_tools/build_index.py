@@ -9,6 +9,15 @@ os.makedirs(OUT, exist_ok=True)
 
 doc = json.load(open(L1, encoding='utf-8'))
 entries = doc['entries']
+MEDIA_PATH = os.path.join(ROOT, '50_data', '53_media', 'nihai_bencao.json')
+media = json.load(open(MEDIA_PATH, encoding='utf-8')) if os.path.exists(MEDIA_PATH) else {}
+
+def secs(t):
+    try:
+        h, m, sec = (int(x) for x in t.split(':'))
+        return h * 3600 + m * 60 + sec
+    except Exception:
+        return 0
 PREF = ['SN-004', 'SN-006']
 
 def norm(s):
@@ -26,10 +35,23 @@ for e in entries:
             continue
         alt += (f'<details class="alt"><summary>{html.escape(v["label"])}</summary>'
                 f'<p>{html.escape(v["text"])}</p></details>')
+    mv = media.get(e['snb'])
+    play = ''
+    if mv:
+        play = (f'<a class="vp" target="_blank" rel="noopener" '
+                f'href="https://www.bilibili.com/video/{mv["bvid"]}">&#9654; 第{mv["ep"]}集</a>')
+        items = []
+        for i, q in enumerate(mv['quotes']):
+            cls = ' class="first"' if i == 0 else ''
+            items.append(f'<li{cls}><a target="_blank" rel="noopener" '
+                         f'href="https://www.bilibili.com/video/{q["bvid"]}?t={secs(q["t"])}">'
+                         f'{q["t"]} 第{q["ep"]}集</a> {html.escape(q["q"])}</li>')
+        alt += (f'<details class="nv"><summary>倪师 {mv["n"]} 处讲解</summary>'
+                f'<ol>{"".join(items)}</ol></details>')
     cards.append(f'''<article class="card" data-pin="{e['pin']}" data-bu="{html.escape(e['bu'])}"
-  data-search="{html.escape(e['snb'] + ' ' + e['name'] + ' ' + base['text'] + ' ' + ' '.join(v['text'] for k,v in vs.items() if k!=base_key))}">
+  data-search="{html.escape(e['snb'] + ' ' + e['name'] + ' ' + base['text'] + ' ' + ' '.join(v['text'] for v in vs.values() if v is not base))}">
   <h2><span class="no">{e['order']}</span>{html.escape(e['name'])}<span class="meta">{e['pin']}·{html.escape(e['bu'])}</span></h2>
-  <p class="text">{html.escape(base['text'])}</p>{note}{alt}
+  <p class="text">{html.escape(base['text'])}</p>{note}<div class="alts">{alt}{play}</div>
 </article>''')
 
 bu_list, seen = [], set()
@@ -70,6 +92,17 @@ h2 .no {{ display:inline-block; min-width:1.9em; margin-right:.35em; font-size:1
   color:var(--muted); font-variant-numeric:tabular-nums; }}
 .text {{ margin:2px 0 0; font-size:16.5px; text-align:justify; }}
 .note {{ margin:4px 0 0; font-size:12px; color:var(--muted); }}
+.alts {{ display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-top:6px; }}
+.vp {{ margin-left:auto; font-size:12px; color:var(--accent); text-decoration:none;
+  border:1px solid var(--line); border-radius:999px; padding:2px 10px; white-space:nowrap; }}
+.vp:hover {{ background:var(--accent); color:#fff; border-color:var(--accent); }}
+.nv summary {{ font-size:12px; color:var(--muted); cursor:pointer; list-style:none; margin-top:4px; }}
+.nv summary::-webkit-details-marker {{ display:none; }}
+.nv summary:before {{ content:"▸ "; }}
+.nv ol {{ margin:6px 0 0; padding-left:18px; }}
+.nv li {{ font-size:13.5px; color:#4a4436; line-height:1.8; }}
+.nv li.first {{ font-weight:600; }}
+.nv a {{ color:var(--accent); text-decoration:none; font-variant-numeric:tabular-nums; }}
 .alt {{ margin-top:6px; }}
 .alt summary {{ font-size:12px; color:var(--muted); cursor:pointer; list-style:none; }}
 .alt summary::-webkit-details-marker {{ display:none; }}
