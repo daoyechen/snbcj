@@ -11,6 +11,8 @@ doc = json.load(open(L1, encoding='utf-8'))
 entries = doc['entries']
 MEDIA_PATH = os.path.join(ROOT, '50_data', '53_media', 'nihai_bencao.json')
 media = json.load(open(MEDIA_PATH, encoding='utf-8')) if os.path.exists(MEDIA_PATH) else {}
+ZS_PATH = os.path.join(ROOT, '50_data', '51_notes', '邹澍本经疏证', 'shuzheng.json')
+zs = json.load(open(ZS_PATH, encoding='utf-8')) if os.path.exists(ZS_PATH) else {}
 
 def secs(t):
     try:
@@ -48,6 +50,11 @@ for e in entries:
                          f'{q["t"]} 第{q["ep"]}集</a> {html.escape(q["q"])}</li>')
         alt += (f'<details class="nv"><summary>倪师 {mv["n"]} 处讲解</summary>'
                 f'<ol>{"".join(items)}</ol></details>')
+    z = zs.get(e['snb'])
+    if z:
+        paras = ''.join(f'<p>{html.escape(q)}</p>' for q in z['t'].split('\n') if q.strip())
+        alt += (f'<details class="zs"><summary>邹澍《本经疏证》</summary>'
+                f'<div class="zsv">{paras}</div></details>')
     cards.append(f'''<article class="card" data-pin="{e['pin']}" data-bu="{html.escape(e['bu'])}"
   data-search="{html.escape(e['snb'] + ' ' + e['name'] + ' ' + base['text'] + ' ' + ' '.join(v['text'] for v in vs.values() if v is not base))}">
   <h2><span class="no">{e['order']}</span>{html.escape(e['name'])}<span class="meta">{e['pin']}·{html.escape(e['bu'])}</span></h2>
@@ -103,6 +110,11 @@ h2 .no {{ display:inline-block; min-width:1.9em; margin-right:.35em; font-size:1
 .nv li {{ font-size:13.5px; color:#4a4436; line-height:1.8; }}
 .nv li.first {{ font-weight:600; }}
 .nv a {{ color:var(--accent); text-decoration:none; font-variant-numeric:tabular-nums; }}
+.zs summary {{ font-size:12px; color:var(--muted); cursor:pointer; list-style:none; margin-top:4px; }}
+.zs summary::-webkit-details-marker {{ display:none; }}
+.zs summary:before {{ content:"▸ "; }}
+.zsv {{ max-height:340px; overflow:auto; background:#faf7ef; border-radius:6px; padding:8px 10px; margin-top:6px; }}
+.zsv p {{ font-size:13.5px; line-height:1.85; margin:0 0 8px; color:#3f3a2e; }}
 .alt {{ margin-top:6px; }}
 .alt summary {{ font-size:12px; color:var(--muted); cursor:pointer; list-style:none; }}
 .alt summary::-webkit-details-marker {{ display:none; }}
