@@ -37,7 +37,7 @@ for e in entries:
     for k, v in vs.items():
         if k == base_key or norm(v['text']) == norm(base['text']):
             continue
-        alt += (f'<details class="alt"><summary><b>{html.escape(v["label"])}</b></summary>'
+        alt += (f'<details class="alt"><summary>{html.escape(v["label"])}</summary>'
                 f'<p>{html.escape(v["text"])}</p></details>')
     mv = media.get(e['snb'])
     play = ''
@@ -108,11 +108,11 @@ h2 .no {{ display:inline-block; min-width:1.9em; margin-right:.35em; font-size:1
 .vp:hover {{ background:var(--accent); color:#fff; border-color:var(--accent); }}
 .playrow {{ display:flex; justify-content:flex-end; margin-top:6px; }}
 .nh {{ margin-top:10px; padding-top:8px; border-top:1px dashed var(--line); }}
-.nh summary {{ font-size:13px; color:#5b4318; cursor:pointer; list-style:none; font-weight:600; }}
+.nh summary {{ font-size:12.5px; color:#5b4318; cursor:pointer; list-style:none; margin-top:4px; }}
 .nh summary::-webkit-details-marker {{ display:none; }}
-.nh summary:before {{ content:"▸ "; color:#a08a5a; }}
-.nhv {{ margin:4px 0 8px; padding:8px 0 8px 10px; border-left:3px solid #cbb98f; background:#fbf8f0; }}
-.nhv p {{ margin:0 0 8px; font-size:13.5px; line-height:1.9; color:#3f3a2e; }}
+.nh summary:before {{ content:"▸ "; }}
+.nhv {{ margin:4px 0 8px; padding:6px 0 6px 10px; border-left:3px solid #cbb98f; background:#fbf8f0; }}
+.nhv p {{ margin:0 0 8px; font-size:13.5px; line-height:1.85; color:#332e24; }}
 .nhv .vp {{ margin-left:0; }}
 .nb summary {{ font-size:12.5px; color:#5b4318; cursor:pointer; list-style:none; margin-top:4px; }}
 .nb summary::-webkit-details-marker {{ display:none; }}
@@ -130,20 +130,14 @@ h2 .no {{ display:inline-block; min-width:1.9em; margin-right:.35em; font-size:1
 .zs summary::-webkit-details-marker {{ display:none; }}
 .zs summary:before {{ content:"▸ "; }}
 .zsv {{ max-height:340px; overflow:auto; background:#fbf8f0; border-left:3px solid #cbb98f;
-  border-radius:0 6px 6px 0; padding:8px 10px; margin-top:6px; }}
+  padding:6px 10px; margin-top:4px; }}
 .zsv p {{ font-size:13.5px; line-height:1.85; margin:0 0 8px; color:#332e24; }}
 .alt {{ margin-top:6px; }}
-.alt summary {{ font-size:13px; color:#5b4318; cursor:pointer; list-style:none; }}
+.alt summary {{ font-size:12.5px; color:#5b4318; cursor:pointer; list-style:none; margin-top:4px; }}
 .alt summary::-webkit-details-marker {{ display:none; }}
-.alt summary:before {{ content:"▸ "; color:#a08a5a; }}
-.alt summary b {{ font-weight:600; }}
+.alt summary:before {{ content:"▸ "; }}
 .alt p {{ margin:4px 0 8px; padding:6px 0 6px 10px; border-left:3px solid #cbb98f;
   background:#fbf8f0; font-size:13.5px; line-height:1.85; color:#332e24; }}
-.alt summary {{ font-size:12px; color:var(--muted); cursor:pointer; list-style:none; }}
-.alt summary::-webkit-details-marker {{ display:none; }}
-.alt summary:before {{ content:"異文 · "; }}
-.alt p {{ margin:4px 0 0; padding-left:10px; border-left:2px solid var(--line);
-  font-size:14.5px; color:#57503f; }}
 .hide {{ display:none; }}
 footer {{ max-width:820px; margin:0 auto; padding:0 20px 40px; font-size:11px; color:var(--muted); }}
 </style>
