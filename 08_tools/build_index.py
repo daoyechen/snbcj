@@ -35,7 +35,7 @@ for e in entries:
     for k, v in vs.items():
         if k == base_key or norm(v['text']) == norm(base['text']):
             continue
-        alt += (f'<details class="alt"><summary>{html.escape(v["label"])}</summary>'
+        alt += (f'<details class="alt"><summary><b>{html.escape(v["label"])}</b></summary>'
                 f'<p>{html.escape(v["text"])}</p></details>')
     mv = media.get(e['snb'])
     play = ''
@@ -116,6 +116,10 @@ h2 .no {{ display:inline-block; min-width:1.9em; margin-right:.35em; font-size:1
 .zsv {{ max-height:340px; overflow:auto; background:#faf7ef; border-radius:6px; padding:8px 10px; margin-top:6px; }}
 .zsv p {{ font-size:13.5px; line-height:1.85; margin:0 0 8px; color:#3f3a2e; }}
 .alt {{ margin-top:6px; }}
+.alt summary {{ font-size:13px; color:#7a5c2e; }}
+.alt summary b {{ font-weight:600; }}
+.alt p {{ margin:4px 0 8px; padding:6px 0 6px 10px; border-left:3px solid #d9c9a3;
+  background:#fbf8f0; font-size:13.5px; line-height:1.85; color:#463f31; }}
 .alt summary {{ font-size:12px; color:var(--muted); cursor:pointer; list-style:none; }}
 .alt summary::-webkit-details-marker {{ display:none; }}
 .alt summary:before {{ content:"異文 · "; }}
