@@ -11,6 +11,8 @@ doc = json.load(open(L1, encoding='utf-8'))
 entries = doc['entries']
 MEDIA_PATH = os.path.join(ROOT, '50_data', '53_media', 'nihai_bencao.json')
 media = json.load(open(MEDIA_PATH, encoding='utf-8')) if os.path.exists(MEDIA_PATH) else {}
+NH_PATH = os.path.join(ROOT, '50_data', '53_media', 'nihai_notes.json')
+nh = json.load(open(NH_PATH, encoding='utf-8')) if os.path.exists(NH_PATH) else {}
 ZS_PATH = os.path.join(ROOT, '50_data', '51_notes', '邹澍本经疏证', 'shuzheng.json')
 zs = json.load(open(ZS_PATH, encoding='utf-8')) if os.path.exists(ZS_PATH) else {}
 
@@ -40,16 +42,15 @@ for e in entries:
     mv = media.get(e['snb'])
     play = ''
     if mv:
-        play = (f'<a class="vp" target="_blank" rel="noopener" '
-                f'href="https://www.bilibili.com/video/{mv["bvid"]}">&#9654; 第{mv["ep"]}集</a>')
-        items = []
-        for i, q in enumerate(mv['quotes']):
-            cls = ' class="first"' if i == 0 else ''
-            items.append(f'<li{cls}><a target="_blank" rel="noopener" '
-                         f'href="https://www.bilibili.com/video/{q["bvid"]}?t={secs(q["t"])}">'
-                         f'{q["t"]} 第{q["ep"]}集</a> {html.escape(q["q"])}</li>')
-        alt += (f'<details class="nv"><summary>倪师 {mv["n"]} 处讲解</summary>'
-                f'<ol>{"".join(items)}</ol></details>')
+        # 合并成一块：指向该集最早讲这条药的位置
+        first = min((q for q in mv['quotes'] if q['ep'] == mv['ep']), key=lambda q: secs(q['t']), default=mv['quotes'][0])
+        alt += (f'<div class="nh"><span class="nhl">倪海厦讲解</span>'
+                f'<span class="nhd">第{mv["ep"]}集 · {first["t"]} 起 · 共 {mv["n"]} 处</span>'
+                f'<a class="vp" target="_blank" rel="noopener" '
+                f'href="https://www.bilibili.com/video/{first["bvid"]}?t={secs(first["t"])}">&#9654; 播放</a></div>')
+    for nb in nh.get(e['snb'], []):
+        alt += (f'<details class="nb"><summary>倪注·{html.escape(nb["src"])}</summary>'
+                f'<p>{html.escape(nb["t"])}</p></details>')
     z = zs.get(e['snb'])
     if z:
         paras = ''.join(f'<p>{html.escape(q)}</p>' for q in z['t'].split('\n') if q.strip())
@@ -103,6 +104,16 @@ h2 .no {{ display:inline-block; min-width:1.9em; margin-right:.35em; font-size:1
 .vp {{ margin-left:auto; font-size:12px; color:var(--accent); text-decoration:none;
   border:1px solid var(--line); border-radius:999px; padding:2px 10px; white-space:nowrap; }}
 .vp:hover {{ background:var(--accent); color:#fff; border-color:var(--accent); }}
+.nh {{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-top:10px;
+  padding-top:8px; border-top:1px dashed var(--line); font-size:12.5px; }}
+.nhl {{ font-weight:600; color:#7a5c2e; }}
+.nhd {{ color:var(--muted); }}
+.nh .vp {{ margin-left:auto; }}
+.nb summary {{ font-size:12.5px; color:#7a5c2e; cursor:pointer; list-style:none; margin-top:4px; }}
+.nb summary::-webkit-details-marker {{ display:none; }}
+.nb summary:before {{ content:"▸ "; }}
+.nb p {{ margin:4px 0 8px; padding:6px 0 6px 10px; border-left:3px solid #cbb98f;
+  background:#fbf8f0; font-size:13.5px; line-height:1.85; }}
 .nv summary {{ font-size:12px; color:var(--muted); cursor:pointer; list-style:none; margin-top:4px; }}
 .nv summary::-webkit-details-marker {{ display:none; }}
 .nv summary:before {{ content:"▸ "; }}
