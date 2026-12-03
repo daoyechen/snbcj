@@ -42,13 +42,14 @@ for e in entries:
     mv = media.get(e['snb'])
     play = ''
     if mv:
-        # 合并成一块：指向该集最早讲这条药的位置
         first = min((q for q in mv['quotes'] if q['ep'] == mv['ep']), key=lambda q: secs(q['t']), default=mv['quotes'][0])
-        alt += (f'<div class="nh"><span class="nhl">倪海厦讲解</span>'
-                f'<span class="nhd">第{mv["ep"]}集 · {first["t"]} 起 · 共 {mv["n"]} 处</span>'
-                f'<a class="vp" target="_blank" rel="noopener" '
-                f'href="https://www.bilibili.com/video/{first["bvid"]}?t={secs(first["t"])}">&#9654; 播放</a></div>')
-    for nb in nh.get(e['snb'], []):
+        play = (f'<a class="vp" target="_blank" rel="noopener" '
+                f'href="https://www.bilibili.com/video/{first["bvid"]}?t={secs(first["t"])}">&#9654; 播放</a>')
+        alt += (f'<details class="nh"><summary>倪海厦讲解</summary>'
+                f'<div class="nhv"><p>{html.escape(mv["text"])}</p>{play}</div></details>')
+    BOOK = {'别录', '大明', '日华子', '药征'}
+    notes = sorted(nh.get(e['snb'], []), key=lambda x: 0 if x['src'] in BOOK else 1)
+    for nb in notes:
         alt += (f'<details class="nb"><summary>倪注·{html.escape(nb["src"])}</summary>'
                 f'<p>{html.escape(nb["t"])}</p></details>')
     z = zs.get(e['snb'])
@@ -104,11 +105,13 @@ h2 .no {{ display:inline-block; min-width:1.9em; margin-right:.35em; font-size:1
 .vp {{ margin-left:auto; font-size:12px; color:var(--accent); text-decoration:none;
   border:1px solid var(--line); border-radius:999px; padding:2px 10px; white-space:nowrap; }}
 .vp:hover {{ background:var(--accent); color:#fff; border-color:var(--accent); }}
-.nh {{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-top:10px;
-  padding-top:8px; border-top:1px dashed var(--line); font-size:12.5px; }}
-.nhl {{ font-weight:600; color:#7a5c2e; }}
-.nhd {{ color:var(--muted); }}
-.nh .vp {{ margin-left:auto; }}
+.nh {{ margin-top:10px; padding-top:8px; border-top:1px dashed var(--line); }}
+.nh summary {{ font-size:13px; color:#7a5c2e; cursor:pointer; list-style:none; font-weight:600; }}
+.nh summary::-webkit-details-marker {{ display:none; }}
+.nh summary:before {{ content:"▸ "; color:#a08a5a; }}
+.nhv {{ margin:4px 0 8px; padding:8px 0 8px 10px; border-left:3px solid #cbb98f; background:#fbf8f0; }}
+.nhv p {{ margin:0 0 8px; font-size:13.5px; line-height:1.9; color:#3f3a2e; }}
+.nhv .vp {{ margin-left:0; }}
 .nb summary {{ font-size:12.5px; color:#7a5c2e; cursor:pointer; list-style:none; margin-top:4px; }}
 .nb summary::-webkit-details-marker {{ display:none; }}
 .nb summary:before {{ content:"▸ "; }}
@@ -127,7 +130,9 @@ h2 .no {{ display:inline-block; min-width:1.9em; margin-right:.35em; font-size:1
 .zsv {{ max-height:340px; overflow:auto; background:#faf7ef; border-radius:6px; padding:8px 10px; margin-top:6px; }}
 .zsv p {{ font-size:13.5px; line-height:1.85; margin:0 0 8px; color:#3f3a2e; }}
 .alt {{ margin-top:6px; }}
-.alt summary {{ font-size:13px; color:#7a5c2e; }}
+.alt summary {{ font-size:13px; color:#7a5c2e; cursor:pointer; list-style:none; }}
+.alt summary::-webkit-details-marker {{ display:none; }}
+.alt summary:before {{ content:"▸ "; color:#a08a5a; }}
 .alt summary b {{ font-weight:600; }}
 .alt p {{ margin:4px 0 8px; padding:6px 0 6px 10px; border-left:3px solid #d9c9a3;
   background:#fbf8f0; font-size:13.5px; line-height:1.85; color:#463f31; }}
