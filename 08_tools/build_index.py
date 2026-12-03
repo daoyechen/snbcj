@@ -42,11 +42,12 @@ for e in entries:
     mv = media.get(e['snb'])
     play = ''
     if mv:
-        first = min((q for q in mv['quotes'] if q['ep'] == mv['ep']), key=lambda q: secs(q['t']), default=mv['quotes'][0])
-        play = (f'<a class="vp" target="_blank" rel="noopener" '
-                f'href="https://www.bilibili.com/video/{first["bvid"]}?t={secs(first["t"])}">&#9654; 播放</a>')
+        if mv['ep']:
+            first = min((q for q in mv['quotes'] if q['ep'] == mv['ep']), key=lambda q: secs(q['t']), default=mv['quotes'][0])
+            play = (f'<div class="playrow"><a class="vp" target="_blank" rel="noopener" '
+                    f'href="https://www.bilibili.com/video/{first["bvid"]}?t={secs(first["t"])}">&#9654; 播放</a></div>')
         alt += (f'<details class="nh"><summary>倪海厦讲解</summary>'
-                f'<div class="nhv"><p>{html.escape(mv["text"])}</p>{play}</div></details>')
+                f'<div class="nhv"><p>{html.escape(mv["text"])}</p></div></details>')
     BOOK = {'别录', '大明', '日华子', '药征'}
     notes = sorted(nh.get(e['snb'], []), key=lambda x: 0 if x['src'] in BOOK else 1)
     for nb in notes:
@@ -60,7 +61,7 @@ for e in entries:
     cards.append(f'''<article class="card" data-pin="{e['pin']}" data-bu="{html.escape(e['bu'])}"
   data-search="{html.escape(e['snb'] + ' ' + e['name'] + ' ' + base['text'] + ' ' + ' '.join(v['text'] for v in vs.values() if v is not base))}">
   <h2><span class="no">{e['order']}</span>{html.escape(e['name'])}<span class="meta">{e['pin']}·{html.escape(e['bu'])}</span></h2>
-  <p class="text">{html.escape(base['text'])}</p>{note}<div class="alts">{alt}{play}</div>
+  <p class="text">{html.escape(base['text'])}</p>{play}{note}<div class="alts">{alt}</div>
 </article>''')
 
 bu_list, seen = [], set()
@@ -105,14 +106,15 @@ h2 .no {{ display:inline-block; min-width:1.9em; margin-right:.35em; font-size:1
 .vp {{ margin-left:auto; font-size:12px; color:var(--accent); text-decoration:none;
   border:1px solid var(--line); border-radius:999px; padding:2px 10px; white-space:nowrap; }}
 .vp:hover {{ background:var(--accent); color:#fff; border-color:var(--accent); }}
+.playrow {{ display:flex; justify-content:flex-end; margin-top:6px; }}
 .nh {{ margin-top:10px; padding-top:8px; border-top:1px dashed var(--line); }}
-.nh summary {{ font-size:13px; color:#7a5c2e; cursor:pointer; list-style:none; font-weight:600; }}
+.nh summary {{ font-size:13px; color:#5b4318; cursor:pointer; list-style:none; font-weight:600; }}
 .nh summary::-webkit-details-marker {{ display:none; }}
 .nh summary:before {{ content:"▸ "; color:#a08a5a; }}
 .nhv {{ margin:4px 0 8px; padding:8px 0 8px 10px; border-left:3px solid #cbb98f; background:#fbf8f0; }}
 .nhv p {{ margin:0 0 8px; font-size:13.5px; line-height:1.9; color:#3f3a2e; }}
 .nhv .vp {{ margin-left:0; }}
-.nb summary {{ font-size:12.5px; color:#7a5c2e; cursor:pointer; list-style:none; margin-top:4px; }}
+.nb summary {{ font-size:12.5px; color:#5b4318; cursor:pointer; list-style:none; margin-top:4px; }}
 .nb summary::-webkit-details-marker {{ display:none; }}
 .nb summary:before {{ content:"▸ "; }}
 .nb p {{ margin:4px 0 8px; padding:6px 0 6px 10px; border-left:3px solid #cbb98f;
@@ -124,18 +126,19 @@ h2 .no {{ display:inline-block; min-width:1.9em; margin-right:.35em; font-size:1
 .nv li {{ font-size:13.5px; color:#4a4436; line-height:1.8; }}
 .nv li.first {{ font-weight:600; }}
 .nv a {{ color:var(--accent); text-decoration:none; font-variant-numeric:tabular-nums; }}
-.zs summary {{ font-size:12px; color:var(--muted); cursor:pointer; list-style:none; margin-top:4px; }}
+.zs summary {{ font-size:12.5px; color:#5b4318; cursor:pointer; list-style:none; margin-top:4px; }}
 .zs summary::-webkit-details-marker {{ display:none; }}
 .zs summary:before {{ content:"▸ "; }}
-.zsv {{ max-height:340px; overflow:auto; background:#faf7ef; border-radius:6px; padding:8px 10px; margin-top:6px; }}
-.zsv p {{ font-size:13.5px; line-height:1.85; margin:0 0 8px; color:#3f3a2e; }}
+.zsv {{ max-height:340px; overflow:auto; background:#fbf8f0; border-left:3px solid #cbb98f;
+  border-radius:0 6px 6px 0; padding:8px 10px; margin-top:6px; }}
+.zsv p {{ font-size:13.5px; line-height:1.85; margin:0 0 8px; color:#332e24; }}
 .alt {{ margin-top:6px; }}
-.alt summary {{ font-size:13px; color:#7a5c2e; cursor:pointer; list-style:none; }}
+.alt summary {{ font-size:13px; color:#5b4318; cursor:pointer; list-style:none; }}
 .alt summary::-webkit-details-marker {{ display:none; }}
 .alt summary:before {{ content:"▸ "; color:#a08a5a; }}
 .alt summary b {{ font-weight:600; }}
-.alt p {{ margin:4px 0 8px; padding:6px 0 6px 10px; border-left:3px solid #d9c9a3;
-  background:#fbf8f0; font-size:13.5px; line-height:1.85; color:#463f31; }}
+.alt p {{ margin:4px 0 8px; padding:6px 0 6px 10px; border-left:3px solid #cbb98f;
+  background:#fbf8f0; font-size:13.5px; line-height:1.85; color:#332e24; }}
 .alt summary {{ font-size:12px; color:var(--muted); cursor:pointer; list-style:none; }}
 .alt summary::-webkit-details-marker {{ display:none; }}
 .alt summary:before {{ content:"異文 · "; }}
